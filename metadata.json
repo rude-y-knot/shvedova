@@ -1,0 +1,6 @@
+{
+  "name": "Академия Анастасии Шведовой",
+  "description": "Академия речи и современного этикета Анастасии Шведовой. Авторские программы, мастер-классы и индивидуальное обучение.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
