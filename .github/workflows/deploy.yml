@@ -1,0 +1,51 @@
+name: Build and Deploy to Beget VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static bundle
+        run: npm run build
+
+      - name: Deploy dist to Beget VPS
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+          # Синхронизация во временную папку и атомарная замена содержимого dist
+          rsync -az --delete -e "ssh -i ~/.ssh/id_deploy" \
+            dist/ "${VPS_USER}@${VPS_HOST}:/var/www/shvedova/dist_new/"
+
+          ssh -i ~/.ssh/id_deploy "${VPS_USER}@${VPS_HOST}" "
+            mkdir -p /var/www/shvedova/dist &&
+            rm -rf /var/www/shvedova/dist_old &&
+            mv /var/www/shvedova/dist /var/www/shvedova/dist_old &&
+            mv /var/www/shvedova/dist_new /var/www/shvedova/dist &&
+            rm -rf /var/www/shvedova/dist_old &&
+            chown -R www-data:www-data /var/www/shvedova/dist
+          "

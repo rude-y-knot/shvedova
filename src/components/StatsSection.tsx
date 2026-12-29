@@ -46,40 +46,8 @@ export function StatsSection() {
           естественную привычку. Наши ориентиры говорят сами за себя:
         </p>
 
-        {/* Giant 1.5x Interactive Numbers Row ABOVE the Photo & Descriptions Block */}
-        <div className="mt-14 grid grid-cols-2 gap-6 border-b border-[#ECE8DF] pb-10 sm:grid-cols-4">
-          {STATS.map((item, idx) => {
-            const isActive = activeIdx === idx;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onMouseEnter={() => setActiveIdx(idx)}
-                onClick={() => setActiveIdx(idx)}
-                className="group relative z-20 flex cursor-pointer items-baseline justify-center gap-2.5 py-2 text-center focus-visible:outline-2 focus-visible:outline-[#C5A55C]"
-              >
-                <span
-                  className={`font-serif text-[clamp(4.5rem,8.25vw,7.125rem)] leading-none tabular-nums transition-colors duration-200 ${
-                    isActive
-                      ? 'text-[#233240]'
-                      : 'text-[#233240]/18 group-hover:text-[#233240]/50'
-                  }`}
-                >
-                  {item.value}.
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={`h-3 w-3 shrink-0 rounded-full transition-colors duration-200 ${
-                    isActive ? 'bg-[#C5A55C]' : 'bg-transparent'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Photo + Corresponding Explanations Below Numbers (Zero Overlap) */}
-        <div className="mt-12 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+        {/* Photo + Interactive Bullet Numbers & Explanations */}
+        <div className="mt-14 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left: Tilted Flat Layered Photo */}
           <div className="relative mx-auto w-full max-w-[360px] lg:col-span-5">
             <div
@@ -98,7 +66,7 @@ export function StatsSection() {
             </div>
           </div>
 
-          {/* Right: Corresponding Explanations */}
+          {/* Right: Interactive Bullets — Numbers Grow on Hover/Active */}
           <div className="flex flex-col space-y-6 lg:col-span-7">
             {STATS.map((item, idx) => {
               const isActive = activeIdx === idx;
@@ -107,15 +75,24 @@ export function StatsSection() {
                   key={item.id}
                   type="button"
                   onMouseEnter={() => setActiveIdx(idx)}
+                  onFocus={() => setActiveIdx(idx)}
                   onClick={() => setActiveIdx(idx)}
-                  className={`flex cursor-pointer items-baseline gap-4 border-b border-[#ECE8DF] pb-5 text-left transition-opacity duration-200 last:border-b-0 ${
+                  className={`group flex cursor-pointer items-center gap-4 border-b border-[#ECE8DF] pb-6 text-left transition-opacity duration-200 last:border-b-0 focus-visible:outline-2 focus-visible:outline-[#C5A55C] sm:gap-6 ${
                     isActive
                       ? 'opacity-100'
-                      : 'opacity-40 hover:opacity-75'
+                      : 'opacity-55 hover:opacity-100'
                   }`}
                 >
-                  <span className="font-serif text-xl tabular-nums text-[#A8863A]">
-                    {item.value}
+                  <span className="flex w-28 shrink-0 items-center sm:w-36 md:w-44">
+                    <span
+                      className={`inline-block origin-left font-serif text-3xl leading-none tabular-nums transition-all duration-300 ease-out sm:text-4xl md:text-[2.75rem] ${
+                        isActive
+                          ? 'scale-[1.45] text-[#233240] sm:scale-[1.5]'
+                          : 'scale-90 text-[#A8863A]/80 group-hover:scale-[1.45] group-hover:text-[#233240] sm:group-hover:scale-[1.5]'
+                      }`}
+                    >
+                      {item.value}
+                    </span>
                   </span>
                   <p className="text-sm leading-[1.7] text-[#233240] md:text-[15px]">
                     {item.description}
