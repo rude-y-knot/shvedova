@@ -38,15 +38,15 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
           ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
 
           # Синхронизация во временную папку и атомарная замена содержимого dist
-          rsync -az --delete -e "ssh -i ~/.ssh/id_deploy" \
+          rsync -az --delete -e "ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes" \
             dist/ "${VPS_USER}@${VPS_HOST}:/var/www/shvedova/dist_new/"
 
-          ssh -i ~/.ssh/id_deploy "${VPS_USER}@${VPS_HOST}" "
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "${VPS_USER}@${VPS_HOST}" "
             mkdir -p /var/www/shvedova/dist &&
             rm -rf /var/www/shvedova/dist_old &&
             mv /var/www/shvedova/dist /var/www/shvedova/dist_old &&
